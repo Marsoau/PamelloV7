@@ -79,7 +79,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
             IsNoLeftovers = state;
 
             if (!IsNoLeftovers) {
-                IsFeedRandom = false;
+				SetIsFeedRandom(false, scopeUser);
             }
             
             _events.Invoke(scopeUser, new PlayerQueueIsNoLeftoversUpdated() {
@@ -95,7 +95,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
             IsFeedRandom = state;
 
             if (IsFeedRandom) {
-                IsNoLeftovers = true;
+				SetIsNoLeftovers(true, scopeUser);
 
                 if (_entries.Count == 0) {
                     GoToNextSong();
