@@ -353,7 +353,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
 
 			if (beforeCount == 0 && _entries.Count > 0) {
 				SetCurrent(_entries.FirstOrDefault(), adder);
-                Position = 0;
+				SetPosition(0, adder);
 			}
 			else if (insertPosition <= Position) Position += songs.Count;
 
@@ -465,10 +465,10 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
             _entries.RemoveRange(fromPosition, removedCount);
 
             if (Position >= fromPosition && Position <= toPosition) {
-                Position = fromPosition;
-                if (Position > 0) Position--;
+                var newPosition = fromPosition;
+                if (newPosition > 0) newPosition--;
                 
-                SetPosition(Position, null);
+                SetPosition(newPosition, scopeUser);
                 SetCurrent(Entries.ElementAtOrDefault(Position), null);
             }
 
@@ -493,7 +493,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
 			if (fromPosition < toPosition) toPosition--;
             _entries.Insert(toPosition, buffer);
 
-            if (fromPosition == Position) Position = toPosition;
+            if (fromPosition == Position) SetPosition(toPosition, scopeUser);
             else if (fromPosition < Position && Position <= toPosition) {
 				Position--;
 			}
@@ -524,8 +524,8 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
                 Entries = EntriesDto
             });
 
-			if (inPosition == Position) Position = withPosition;
-			else if (withPosition == Position) Position = inPosition;
+			if (inPosition == Position) SetPosition(withPosition, scopeUser);
+			else if (withPosition == Position) SetPosition(inPosition, scopeUser);
 
             return true;
 		}
@@ -535,7 +535,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
 			var nextPosition = TranslateQueuePosition(songPositionValue);
 			if (returnBack && Position != nextPosition) NextPositionRequest = Position;
 
-            Position = nextPosition;
+			SetPosition(nextPosition, scopeUser);
             var entry = _entries[Position];
 
             SetCurrent(entry, scopeUser);
@@ -582,8 +582,8 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
                 });
             }
 
-            if (_entries.Count == 0) Position = 0;
-            else Position = nextPosition % _entries.Count;
+            if (_entries.Count == 0) SetPosition(0, scopeUser);
+            else SetPosition(nextPosition % _entries.Count, scopeUser);
 
 			if (_entries.Count == 0) {
                 if (IsFeedRandom) {
@@ -619,7 +619,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
 			_entries.Clear();
 
             SetCurrent(null, scopeUser);
-            Position = 0;
+			SetPosition(0, scopeUser);
 
             _events.Invoke(scopeUser, new PlayerQueueEntriesUpdated() {
                 Player = Player,
