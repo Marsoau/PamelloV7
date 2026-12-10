@@ -22,8 +22,10 @@ public partial class FFmpegMp3Converter : AudioModule, IAudioModuleWithInput, IA
             StartInfo = new ProcessStartInfo {
                 FileName = ffmpeg.GetFile().FullName,
                 Arguments = "-hide_banner -nostats -loglevel warning " +
-                    "-f s16le -ac 2 -ar 48000 -re -i pipe:0 " +
-                    "-acodec libmp3lame -b:a 320k -compression_level 0 -f mp3 pipe:1",
+                    "-fflags nobuffer -probesize 32 -analyzeduration 0 " +
+                    "-f s16le -ac 2 -ar 48000 -i pipe:0 " +
+                    "-acodec libmp3lame -b:a 320k -compression_level 0 -reservoir 0 " +
+                    "-flush_packets 1 -write_xing 0 -id3v2_version 0 -f mp3 pipe:1",
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

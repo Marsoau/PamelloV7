@@ -60,10 +60,10 @@ public class PamelloInternetSpeaker : PamelloDynamicEntity, IPamelloInternetSpea
 
         _audio = services.GetRequiredService<IPamelloAudioSystem>();
         
-        Buffer = _audio.RegisterModule(new AudioBuffer(102400));
+        Buffer = _audio.RegisterModule(new AudioBuffer(3840 * 5));
         Silence = _audio.RegisterModule(new AudioSilence());
         Choice = _audio.RegisterModule(new AudioChoice());
-        Pump = _audio.RegisterModule(new AudioPump(128));
+        Pump = _audio.RegisterModule(new AudioPump(3840));
         Converter = _audio.RegisterModule(new FFmpegMp3Converter());
         Copy = _audio.RegisterModule(new AudioCopy());
     }
@@ -77,6 +77,7 @@ public class PamelloInternetSpeaker : PamelloDynamicEntity, IPamelloInternetSpea
         
         Converter.Output.ConnectedPoint = Copy.Input;
         
+        Pump.Interval = TimeSpan.FromMilliseconds(20);
         Pump.Start();
         
         Player.AddSpeaker(this);

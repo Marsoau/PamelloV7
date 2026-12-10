@@ -90,7 +90,7 @@ public class PamelloPlayer : PamelloDynamicEntity, IPamelloPlayer, IAudioDependa
         
         Queue = _audio.RegisterDependant(new PamelloQueue(this, services));
 
-        Pump = _audio.RegisterModule(new AudioPump(40960));
+        Pump = _audio.RegisterModule(new AudioPump(3840));
         Copy = _audio.RegisterModule(new AudioCopy());
     }
 

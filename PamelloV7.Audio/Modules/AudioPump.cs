@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PamelloV7.Framework.Audio.Modules.Base;
 using PamelloV7.Framework.Audio.Points;
 using PamelloV7.Framework.Logging;
@@ -19,6 +20,8 @@ public partial class AudioPump : AudioModule, IAudioModuleWithInput, IAudioModul
     
     public bool WaitOnInput { get; set; } = true;
     public bool WaitOnOutput { get; set; } = true;
+    
+    public TimeSpan? Interval { get; set; }
 
     public AudioPump(int bufferSize) {
         Condition = () => true;
@@ -29,12 +32,24 @@ public partial class AudioPump : AudioModule, IAudioModuleWithInput, IAudioModul
     }
 
     public Task Start() {
-        return _pumpTask = Task.Run(() => {
+        return _pumpTask = Task.Factory.StartNew(() => {
+            var clock = Stopwatch.StartNew();
+            var next = TimeSpan.Zero;
+            
             while (!_cts.IsCancellationRequested) {
                 try {
                     while (!Condition() && !_cts.IsCancellationRequested) {
                         //StaticLogger.Log("PUMP CONDITION");
-                        Task.Delay(1000).Wait();
+                        Task.Delay(20).Wait();
+                        next = clock.Elapsed;
+                    }
+
+                    if (Interval is { } interval) {
+                        next += interval;
+                        
+                        var wait = next - clock.Elapsed;
+                        if (wait > TimeSpan.Zero) Thread.Sleep(wait);
+                        else if (-wait > interval * 5) next = clock.Elapsed;
                     }
                     
                     Pump();
@@ -45,7 +60,7 @@ public partial class AudioPump : AudioModule, IAudioModuleWithInput, IAudioModul
                     Framework.Logging.Output.Write("PUMP UNFROZEN");
                 }
             }
-        });
+        }, TaskCreationOptions.LongRunning);
     }
 
     public async Task Stop() {
