@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using PamelloV7.Core.Dto;
 using PamelloV7.Core.Dto.Entities;
+using PamelloV7.Core.Exceptions;
+using PamelloV7.Framework.Config;
 using PamelloV7.Framework.Data.Entities;
 using PamelloV7.Framework.Difference;
 using PamelloV7.Framework.Dto;
@@ -140,6 +142,9 @@ public class PamelloPlaylist : PamelloDatabaseEntity<DatabasePlaylist>, IPamello
         int? position = null, bool fromInside = false) {
         var songs = newSongs as List<IPamelloSong> ?? newSongs.ToList();
         
+        if (songs.Count + Songs.Count > ServerConfig.Root.MaximumPlaylistSize)
+            throw new PamelloException($"{songs.Count} more songs wont fit in this playlist ({Songs.Count} songs) with max size of {ServerConfig.Root.MaximumQueueSize} songs per playlist");
+        
         _playlistSongs.InsertRange(position ?? _playlistSongs.Count, songs);
         
         if (!fromInside) foreach (var song in songs) {
@@ -166,6 +171,9 @@ public class PamelloPlaylist : PamelloDatabaseEntity<DatabasePlaylist>, IPamello
 
     public IEnumerable<IPamelloSong> ReplaceSongs(IEnumerable<IPamelloSong> newSongs, IPamelloUser? scopeUser) {
         var newSongsList = newSongs.ToList();
+        
+        if (newSongsList.Count > ServerConfig.Root.MaximumPlaylistSize)
+            throw new PamelloException($"{newSongsList.Count} songs is more then the maximum allowed playlist size of {ServerConfig.Root.MaximumQueueSize} songs");
         
         var difference = DifferenceResult<IPamelloSong>.From(Songs, newSongsList, (oldSong, newSong) => oldSong.Id == newSong.Id, true);
         

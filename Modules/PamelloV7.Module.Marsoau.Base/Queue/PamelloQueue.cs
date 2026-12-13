@@ -289,7 +289,7 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
             var requestedSongsList = songs.ToList();
             
             if (requestedSongsList.Count > ServerConfig.Root.MaximumQueueSize)
-                throw new PamelloException($"{requestedSongsList.Count} songs is more then the maximum queue size of {ServerConfig.Root.MaximumQueueSize} songs");
+                throw new PamelloException($"{requestedSongsList.Count} songs is more then the maximum allowed queue size of {ServerConfig.Root.MaximumQueueSize} songs");
             
             var currentSongsIds = SongsIds.ToList();
             var requestedSongsIds = requestedSongsList.Select(song => song.Id).ToList();
