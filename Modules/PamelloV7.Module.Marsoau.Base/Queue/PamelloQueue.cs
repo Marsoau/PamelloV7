@@ -7,6 +7,8 @@ using PamelloV7.Core.Exceptions;
 using PamelloV7.Framework.Audio.Attributes;
 using PamelloV7.Framework.Audio.Modules.Base;
 using PamelloV7.Framework.Audio.Services;
+using PamelloV7.Framework.Config;
+using PamelloV7.Framework.Config.Parts;
 using PamelloV7.Framework.Containers;
 using PamelloV7.Framework.Difference;
 using PamelloV7.Framework.Dto;
@@ -286,6 +288,9 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
         public IEnumerable<IPamelloSong> ReplaceSongs(IEnumerable<IPamelloSong> songs, IPamelloUser? scopeUser) {
             var requestedSongsList = songs.ToList();
             
+            if (requestedSongsList.Count > ServerConfig.Root.MaximumQueueSize)
+                throw new PamelloException($"{requestedSongsList.Count} songs is more then the maximum queue size of {ServerConfig.Root.MaximumQueueSize} songs");
+            
             var currentSongsIds = SongsIds.ToList();
             var requestedSongsIds = requestedSongsList.Select(song => song.Id).ToList();
 
@@ -339,6 +344,9 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
         public IEnumerable<IPamelloSong> InsertSongs(string position, IEnumerable<IPamelloSong> esongs, IPamelloUser? adder) {
             var songs = esongs.ToList();
             
+            if (songs.Count + Songs.Count > ServerConfig.Root.MaximumQueueSize)
+                throw new PamelloException($"{songs.Count} more songs wont fit in the queue ({Songs.Count} songs) with max size {ServerConfig.Root.MaximumQueueSize}");
+            
             var insertPosition = TranslateQueuePosition(position, true);
             var beforeCount = _entries.Count;
             
@@ -370,6 +378,9 @@ namespace PamelloV7.Module.Marsoau.Base.Queue
             var positionMustBeMoved = insertPosition <= Position;
 
             var playlistsSongs = playlists.SelectMany(playlist => playlist.Songs).ToList();
+            if (playlistsSongs.Count + Songs.Count > ServerConfig.Root.MaximumQueueSize)
+                throw new PamelloException($"{playlistsSongs.Count} more songs wont fit in the queue ({Songs.Count} songs) with max size {ServerConfig.Root.MaximumQueueSize}");
+            
             foreach (var song in playlistsSongs) {
 				_entries.Insert(insertPosition++, new PamelloQueueEntry(song, adder));
             }
