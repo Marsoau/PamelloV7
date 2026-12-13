@@ -83,6 +83,8 @@ public class EntityProviderContainer
                 if (await songs.GetByPlatformKeyAsync(scopeUser, singleSongKey, true) is { } song)
                     return [song];
                 
+                Output.Write($"Failed to one of many songs: {singleSongKey}");
+
                 return [];
             }
             

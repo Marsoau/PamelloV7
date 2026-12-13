@@ -12,10 +12,11 @@ public class YoutubeInfoGetter : YtDlpInfoGetter
     }
 
     public override string GetSongArguments(string songKey) => string.Join(' ',
-        $@"--extractor-args ""youtube:player_client=android""",
+        $@"--extractor-args ""youtube:player_client=default,android_vr,tv""",
         $@"--quiet",
         $@"--no-warnings",
         $@"--skip-download",
+        $@"--ignore-no-formats-error",
         $@"--dump-json",
         YoutubeSongPlatform.GetYoutubeSongUrl(songKey)
     );
